@@ -144,6 +144,10 @@ def refang(s: str) -> str:
     # Trailing ")" or "]" from surrounding prose or markdown, unless balanced inside the value
     while s and s[-1] in ")]" and s.count(s[-1]) > s.count("(" if s[-1] == ")" else "["):
         s = s[:-1].rstrip(".,;:")
+    # Scheme and host are case-insensitive: "HXXPS://Evil[.]COM/x" -> "https://evil.com/x"
+    m = re.match(r"^([a-z][a-z0-9+.-]*)://([^/?#]*)(.*)$", s, re.I)
+    if m:
+        s = f"{m.group(1).lower()}://{m.group(2).lower()}{m.group(3)}"
     return s
 
 
@@ -234,7 +238,8 @@ def extract(
                 if not _public_ip(val):
                     continue
                 # "version 10.2.3.4" style strings
-                if re.search(r"(?:version|v|build|ver\.?)\s*$", text[max(0, a - 12) : a], re.I):
+                # Whole words only, so "server 52.10.20.30" is not mistaken for "ver 52.10.20.30"
+                if re.search(r"\b(?:version|ver|v|build)\.?\s*$", text[max(0, a - 12) : a], re.I):
                     continue
             if kind == "domain":
                 low = val.lower()

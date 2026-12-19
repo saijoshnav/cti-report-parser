@@ -61,3 +61,18 @@ def test_extra_allowlist():
         )
     }
     assert vals == {"evil.example-bad.com"}
+
+
+def test_uppercase_defanged_url_normalized():
+    vals = {i.value for i in extract("C2 at HXXPS://Evil-Login[.]Example-Bad[.]com/Auth?X=1 seen")}
+    assert vals == {"https://evil-login.example-bad.com/Auth?X=1"}
+
+
+def test_version_filter_uses_whole_words():
+    vals = {
+        i.value
+        for i in extract(
+            "Victim mail server 52.10.20.30 was hit. Requires version 52.10.20.31 or v 52.10.20.32."
+        )
+    }
+    assert vals == {"52.10.20.30"}
