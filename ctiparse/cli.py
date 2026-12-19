@@ -35,7 +35,11 @@ def main(argv: list[str] | None = None, client=None) -> int:
         level=logging.DEBUG if a.verbose else logging.INFO, format="%(levelname)s %(name)s: %(message)s"
     )
 
-    text, label = loaders.load(a.source)
+    try:
+        text, label = loaders.load(a.source)
+    except Exception as exc:  # missing file, unreachable URL, HTTP error, corrupt PDF
+        log.error("could not read %s: %s", a.source, exc)
+        return 2
     inds = extract.extract(text, extra_allowlist=set(a.allow))
     log.info("extracted %d candidate indicators from %s (%d chars)", len(inds), label, len(text))
 

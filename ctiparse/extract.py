@@ -203,10 +203,15 @@ def extract(
     """Return unique indicators in order of first appearance."""
     extra = {d.lower() for d in (extra_allowlist or set())}
     found: dict[tuple[str, str], Indicator] = {}
-    taken: list[tuple[int, int]] = []  # spans already claimed by a longer match
+    # One byte per character of the report: 1 = already claimed by an earlier, longer match.
+    # Checking a span is linear in its length, so huge reports stay fast.
+    claimed = bytearray(len(text))
 
     def overlaps(a: int, b: int) -> bool:
-        return any(a < y and x < b for x, y in taken)
+        return 1 in claimed[a:b]
+
+    def claim(a: int, b: int) -> None:
+        claimed[a:b] = b"\x01" * (b - a)
 
     def add(kind: str, raw: str, start: int, end: int) -> None:
         val = refang(raw)
@@ -246,17 +251,17 @@ def extract(
                 if low.rsplit(".", 1)[-1] in FILE_EXTS:
                     continue
                 if not keep_reference_domains and _is_reference(low, extra):
-                    taken.append((a, b))
+                    claim(a, b)
                     continue
                 if re.fullmatch(r"[\d.]+", low):
                     continue
             if kind == "url" and not keep_reference_domains:
                 host = re.sub(r"^[a-z]+://", "", val, flags=re.I).split("/")[0].split(":")[0]
                 if _is_reference(host, extra):
-                    taken.append((a, b))
+                    claim(a, b)
                     continue
             if kind in ("cve",):
                 val = val.upper()
-            taken.append((a, b))
+            claim(a, b)
             add(kind, raw if kind != "cve" else val, a, b)
     return list(found.values())

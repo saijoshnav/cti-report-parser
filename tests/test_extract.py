@@ -76,3 +76,13 @@ def test_version_filter_uses_whole_words():
         )
     }
     assert vals == {"52.10.20.30"}
+
+
+def test_large_report_is_fast(report_text):
+    import time
+
+    big = (report_text + "\n\n") * 1500  # ~3 MB
+    t = time.time()
+    inds = extract(big)
+    assert time.time() - t < 5
+    assert {i.value for i in inds} == {i.value for i in extract(report_text)}

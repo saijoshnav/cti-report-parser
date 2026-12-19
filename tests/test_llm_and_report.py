@@ -130,3 +130,10 @@ def test_cli_survives_llm_failure(tmp_path):
 
     assert main([str(FIX / "sample_report.md"), "--out", str(tmp_path)], client=Broken()) == 0
     assert json.loads((tmp_path / "sample-report.json").read_text())["llm_used"] is False
+
+
+def test_cli_unreadable_inputs_exit_cleanly(tmp_path):
+    assert main([str(tmp_path / "missing.pdf"), "--no-llm", "--out", str(tmp_path)]) == 2
+    bad = tmp_path / "bad.pdf"
+    bad.write_bytes(b"%PDF-1.4 garbage")
+    assert main([str(bad), "--no-llm", "--out", str(tmp_path)]) == 2
