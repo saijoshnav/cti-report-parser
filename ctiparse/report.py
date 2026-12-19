@@ -12,7 +12,9 @@ ROLE_CONFIDENCE = {"attacker_infrastructure": 80, "malware_artifact": 80, "uncle
 EXCLUDED_ROLES = {"victim", "benign_reference"}
 
 
-def build(source: str, indicators: list[Indicator], analysis: dict | None) -> dict:
+def build(
+    source: str, indicators: list[Indicator], analysis: dict | None, allow_exclusions: bool = True
+) -> dict:
     analysis = analysis or {}
     verdicts = {v["value"].lower(): v for v in analysis.get("indicator_verdicts", [])}
     tags = [a["name"] for a in analysis.get("threat_actors", [])] + list(analysis.get("malware", []))
@@ -30,12 +32,13 @@ def build(source: str, indicators: list[Indicator], analysis: dict | None) -> di
             "tags": tags,
             "confidence": ROLE_CONFIDENCE.get(role, 50),
         }
-        (excluded if role in EXCLUDED_ROLES else iocs).append(entry)
+        (excluded if allow_exclusions and role in EXCLUDED_ROLES else iocs).append(entry)
 
     return {
         "source": source,
         "parsed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "llm_used": bool(analysis),
+        "exclusions_applied": allow_exclusions,
         "title": analysis.get("title"),
         "summary": analysis.get("summary"),
         "threat_actors": analysis.get("threat_actors", []),

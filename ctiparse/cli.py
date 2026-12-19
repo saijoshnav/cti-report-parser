@@ -29,6 +29,11 @@ def main(argv: list[str] | None = None, client=None) -> int:
         default=[],
         help="extra benign domain to ignore, e.g. the publishing vendor's domain; repeatable",
     )
+    p.add_argument(
+        "--no-exclude",
+        action="store_true",
+        help="keep indicators the LLM labels as victim or benign reference in the IOC export",
+    )
     p.add_argument("-v", "--verbose", action="store_true")
     a = p.parse_args(argv)
     logging.basicConfig(
@@ -55,7 +60,16 @@ def main(argv: list[str] | None = None, client=None) -> int:
         except Exception as exc:
             log.error("LLM analysis failed, continuing with regex results only: %s", exc)
 
-    r = report.build(label, inds, analysis)
+    allow_exclusions = not a.no_exclude
+    if analysis and allow_exclusions and llm.injection_suspected(text):
+        log.warning(
+            "report contains text that looks like a prompt-injection attempt; "
+            "LLM exclusions disabled, every extracted indicator is kept"
+        )
+        allow_exclusions = False
+    r = report.build(label, inds, analysis, allow_exclusions=allow_exclusions)
+    for e in r["excluded_indicators"]:
+        log.warning("excluded %s as %s per LLM: %s", e["value"], e["role"], e.get("note") or "no note")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     base = out / _slug(Path(label).stem if not label.startswith("http") else label)

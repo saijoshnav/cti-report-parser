@@ -74,12 +74,23 @@ iocpipe --sources "" --file out/report.json --enrich virustotal --format stix,su
 
 See [`examples/`](examples/) for output from the bundled sample report (fictional actor, documentation-range IPs).
 
+## Security
+
+Threat reports come from third parties and may be written to attack the tools that read them.
+
+- **Prompt injection:** the report is wrapped as untrusted data and the model is told never to follow instructions inside it. The model cannot add indicators, and technique claims need a verbatim quote. If a report contains common injection phrases (for example "ignore previous instructions"), all LLM exclusions are switched off and every extracted indicator is kept.
+- **Nothing is hidden silently:** every indicator the model labels victim or benign reference is logged with its reason and kept in `excluded_indicators`. Use `--no-exclude` to keep them all in the IOC export.
+- **Resource limits:** downloads are streamed and refused above 25 MB, the same cap applies to local files, and network requests time out after 30 seconds.
+- **Secrets:** `ANTHROPIC_API_KEY` is read from the environment only and never logged.
+
 ## Configuration
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | | Required unless `--no-llm` |
 | `CTIPARSE_MODEL` | `claude-sonnet-5-5` | Model used for analysis (`--model` overrides) |
+
+Flags: `--no-llm` (regex only), `--model`, `--allow DOMAIN` (repeatable), `--no-exclude`, `--out DIR`, `-v`.
 
 ## Tests
 
