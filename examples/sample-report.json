@@ -1,0 +1,102 @@
+{
+  "source": "sample_report.md",
+  "parsed_at": "2026-12-19T20:11:38+00:00",
+  "llm_used": false,
+  "title": null,
+  "summary": null,
+  "threat_actors": [],
+  "malware": [],
+  "targeted_sectors": [],
+  "targeted_regions": [],
+  "techniques": [],
+  "detection_opportunities": [],
+  "cves": [
+    "CVE-2026-12345"
+  ],
+  "techniques_mentioned": [
+    "T1195.002"
+  ],
+  "iocs": [
+    {
+      "value": "https://cdn-pkg-mirror.example-bad.com/v2/stage2.bin",
+      "type": "url",
+      "count": 1,
+      "defanged_in_source": true,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "recruiting@example-bad.com",
+      "type": "email",
+      "count": 1,
+      "defanged_in_source": true,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "type": "sha256",
+      "count": 1,
+      "defanged_in_source": false,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "5d41402abc4b2a76b9719d911017c592",
+      "type": "md5",
+      "count": 1,
+      "defanged_in_source": false,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "203.0.113.77",
+      "type": "ipv4",
+      "count": 2,
+      "defanged_in_source": true,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "198.51.100.20",
+      "type": "ipv4",
+      "count": 1,
+      "defanged_in_source": false,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "api-telemetry.example-bad.com",
+      "type": "domain",
+      "count": 2,
+      "defanged_in_source": true,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    },
+    {
+      "value": "cdn-pkg-mirror.example-bad.com",
+      "type": "domain",
+      "count": 1,
+      "defanged_in_source": true,
+      "role": null,
+      "note": null,
+      "tags": [],
+      "confidence": 50
+    }
+  ],
+  "excluded_indicators": []
+}
